@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>웨딩홀 보증인원 계산기 - 하객이 적게 오면 얼마를 더 내나</title>
+<meta name="description" content="하객이 적게, 예상대로, 많이 올 때 식대를 나란히 비교합니다. 웨딩홀 견적 두 개를 넣으면 하객 몇 명부터 어느 쪽이 싼지 알려 줍니다.">
+<style>
+:root{--g:#1B5E3B;--ink:#22302a;--sub:#5b6a63;--line:#dcd8cc;--bg:#FAF7F0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:36px 20px 72px}h1{font-size:34px;line-height:1.3;margin:0 0 6px;letter-spacing:-.03em}h2{font-size:22px;margin:52px 0 12px}h3{font-size:17px;margin:22px 0 4px}p{margin:0 0 10px}.sub{color:var(--sub)}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}.t{font-weight:700;margin:0 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}.f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.f span{white-space:nowrap}
+input[type=text]{width:150px;padding:9px 12px;border:1px solid #b9b5a8;border-radius:8px;font:16px "Malgun Gothic",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #9cc7ae;outline-offset:1px}
+button{font:700 16px "Malgun Gothic",sans-serif;padding:11px 20px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+.big{font-size:21px;font-weight:700;line-height:1.5;margin:0 0 4px}.big b{color:#a33b1f}.win{color:var(--g)}
+table{border-collapse:collapse;width:100%;margin-top:14px;background:#fff}th,td{border:1px solid var(--line);padding:9px 12px;text-align:right;font-variant-numeric:tabular-nums}th{background:#efeade}tr>:first-child{text-align:left}td.lo{background:#c9e6d4;font-weight:700}
+details{margin-top:6px}summary{cursor:pointer;color:var(--g);font-weight:700}ul{margin:8px 0;padding-left:20px}footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}a{color:var(--g)}
+@media(max-width:600px){main{padding-top:24px}h1{font-size:27px}.box{padding:14px}.two{grid-template-columns:1fr;gap:6px}.f{margin-bottom:6px}input[type=text]{padding:7px 10px}.big{font-size:18px}th,td{padding:7px 5px;font-size:13px}button{width:100%}}
+</style></head><body><main>
+<h1>웨딩홀 보증인원 계산기</h1>
+<p class="sub">하객이 적게 오면 얼마를 더 내는지, 견적 두 개 중 어느 쪽이 싼지 계산합니다. 지금은 예시 값이 들어 있으니 내 견적으로 바꿔 보세요.</p>
+<section class="box"><p class="t">1. 하객은 몇 명쯤 올까요?</p>
+<div class="two"><label class="f"><span>예상 하객 (명)</span><input type="text" inputmode="numeric" id="e" value="200"></label>
+<label class="f"><span>적거나 많을 수 있는 폭 (명)</span><input type="text" inputmode="numeric" id="d" value="40"></label></div>
+<details><summary>초대할 사람 수로 예상 하객 구하기</summary><p class="sub" style="margin-top:8px">참석률은 예시입니다. 우리 상황에 맞게 바꾸면 위의 예상 하객이 바뀝니다.</p>
+<table id="inv"><tr><th>구분</th><th>초대 (명)</th><th>참석률 (%)</th></tr></table></details></section>
+<section class="box"><p class="t">2. 웨딩홀 견적을 넣으세요</p>
+<div class="two"><div><h3 style="margin-top:0">A 견적</h3><div id="ha"></div></div><div><h3 style="margin-top:0"><label><input type="checkbox" id="cmp" checked> B 견적과 비교</label></h3><div id="hb"></div></div></div></section>
+<section class="box"><p class="t">3. 결과</p><div aria-live="polite"><p class="big" id="r1"></p><p class="big" id="r2"></p></div>
+<div id="tb"></div><p class="sub" id="note" style="margin-top:12px"></p>
+<button id="copy">결과 글로 복사하기</button> <span id="msg" role="status"></span></section>
+<h2>보증인원이 뭔가요?</h2>
+<p>하객이 몇 명 오든 최소한 이만큼의 식대는 내겠다고 약속하는 인원입니다. 보증인원이 200명인데 160명이 오면 200명분을 내고, 230명이 오면 보통 230명분을 냅니다.</p>
+<p>계약한 뒤에는 줄이기 어려운 곳이 많습니다. 한국소비자원이 2026년 11월 발표한 조사에서 예식장 350곳 중 239곳(63.8%)이 계약 뒤 보증인원을 줄일 수 없다고 답했습니다. (<a href="https://newsis.com/view/NISX20261120_0003876282">뉴시스 기사</a>)</p>
+<h2>계약 전에 물어볼 것</h2>
+<ul><li>보증인원을 줄이거나 늘릴 수 있는지, 언제까지 가능한지</li><li>보증인원보다 많이 오면 1인 식대가 같은지, 몇 명까지 더 받을 수 있는지</li><li>식대에 부가세, 봉사료, 음료와 주류가 들어 있는지</li><li>어린이 식대는 얼마이고 보증인원에 들어가는지</li><li>하객이 모자라면 남는 식사를 답례품 등으로 바꿔 주는지</li></ul>
+<h2>계산 방법</h2>
+<p>총액 = 대관료 등 고정 비용 + 1인 식대 × (보증인원과 실제 하객 중 큰 쪽)입니다. 초과 인원 식대를 따로 적으면 보증인원을 넘는 사람에게만 그 금액을 씁니다. 견적서마다 조건이 다르니 최종 금액은 계약서로 확인하세요.</p>
+<footer>만든 곳: 생활 단면도 · <a href="https://danmyeonlog.tistory.com">블로그</a> · 다른 도구: <a href="../excel-number-cleaner/">엑셀 숫자 정리기</a> · 문의 danmyeonlog@gmail.com<br>입력한 내용은 이 브라우저 안에서만 계산하고, 서버로 보내거나 저장하지 않습니다.</footer>
+</main><script>
+/*CORE*/
+function cost(h,n){const x=h.extra>0?h.extra:h.meal,over=Math.max(0,n-h.g);return{total:h.fix+h.meal*h.g+x*over,pay:h.g+over,empty:Math.max(0,h.g-n),waste:h.meal*Math.max(0,h.g-n)}}
+function ranges(a,b,max){const R=[];for(let n=1;n<=max;n++){const p=cost(a,n).total,q=cost(b,n).total,w=p<q?'A':p>q?'B':'=';const l=R.at(-1);if(l&&l.w===w)l.to=n;else R.push({w,from:n,to:n})}return R}
+/*END*/
+const $=i=>document.getElementById(i),num=i=>+($(i).value.replace(/\D/g,'').slice(0,10)||0),won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const F=[['meal','1인 식대 (원)'],['g','보증인원 (명)'],['fix','대관료 등 고정 비용 (원)'],['extra','초과 인원 식대 (다를 때만)']],V={a:['70,000','200','2,000,000',''],b:['65,000','250','2,000,000','']};
+for(const k of 'ab')$('h'+k).innerHTML=F.map(([f,l],i)=>`<label class="f"><span>${l}</span><input type="text" inputmode="numeric" id="${k+f}" value="${V[k][i]}"></label>`).join('');
+const G=[['가족·친척',60,90],['부모님 손님',100,60],['친구',60,80],['직장·지인',50,70]];
+$('inv').innerHTML+=G.map((g,i)=>`<tr><td>${g[0]}</td><td><input type="text" inputmode="numeric" style="width:80px" aria-label="${g[0]} 초대 인원" id="i${i}" value="${g[1]}"></td><td><input type="text" inputmode="numeric" style="width:80px" aria-label="${g[0]} 참석률" id="p${i}" value="${g[2]}"></td></tr>`).join('');
+let sum='';
+function run(){
+  const e=num('e'),d=Math.min(num('d'),Math.max(0,e-1)),h=k=>({meal:num(k+'meal'),g:num(k+'g'),fix:num(k+'fix'),extra:num(k+'extra')}),A=h('a'),two=$('cmp').checked,B=h('b');
+  $('hb').hidden=!two;$('msg').textContent='';
+  const ok=e>0&&A.meal>0&&A.g>0&&(!two||(B.meal>0&&B.g>0));$('copy').disabled=!ok;
+  if(!ok){$('r1').textContent='예상 하객, 1인 식대, 보증인원을 넣어 주세요.';$('r2').textContent='';$('tb').innerHTML='';$('note').textContent='';return}
+  const S=[['적게 오면',e-d],['예상대로',e],['많이 오면',e+d]],lo=cost(A,S[0][1]);
+  const t1=lo.empty?`A는 하객이 ${S[0][1].toLocaleString()}명만 오면 안 먹은 식사 ${lo.empty.toLocaleString()}명분, <b>${won(lo.waste)}</b>을 냅니다.`:`A는 하객이 ${S[0][1].toLocaleString()}명만 와도 보증인원을 채워서 버리는 식대가 없습니다.`;
+  let t2='',rows;
+  if(two){
+    const R=ranges(A,B,Math.max(A.g,B.g,e+d)*2),nm=w=>w==='='?'같음':w+'가 저렴';
+    if(R.length===1)t2=R[0].w==='='?'하객 수와 상관없이 두 견적의 금액이 같습니다.':`하객이 몇 명이든 <span class="win">${R[0].w} 견적</span>이 더 쌉니다.`;
+    else t2=R.map((r,i)=>`${i===0?`${r.to.toLocaleString()}명까지`:i===R.length-1?`${r.from.toLocaleString()}명부터`:r.from===r.to?`${r.from.toLocaleString()}명`:`${r.from.toLocaleString()}~${r.to.toLocaleString()}명`}는 <span class="win">${nm(r.w)}</span>`).join(', ')+'합니다.';
+    t2=t2.replace(/같음<\/span>합니다/,'같음</span>입니다').replace(/저렴<\/span>, /g,'저렴</span>하고, ');
+    rows='<tr><th>하객</th><th>A 총액</th><th>B 총액</th><th>더 싼 쪽</th></tr>'+S.map(([l,n])=>{const p=cost(A,n).total,q=cost(B,n).total;return`<tr><td>${l} (${n.toLocaleString()}명)</td><td class="${p<q?'lo':''}">${won(p)}</td><td class="${q<p?'lo':''}">${won(q)}</td><td>${p===q?'같음':`${p<q?'A':'B'}가 <span style="white-space:nowrap">${won(Math.abs(p-q))}</span> 쌈`}</td></tr>`}).join('');
+  }else rows='<tr><th>하객</th><th>총액</th><th>안 먹은 식사 값</th><th>하객 1명당</th></tr>'+S.map(([l,n])=>{const c=cost(A,n);return`<tr><td>${l} (${n.toLocaleString()}명)</td><td>${won(c.total)}</td><td>${won(c.waste)}</td><td>${won(c.total/n)}</td></tr>`}).join('');
+  $('r1').innerHTML=t1;$('r2').innerHTML=t2;$('tb').innerHTML='<table>'+rows+'</table>';
+  const n10=Math.min(10,A.g);$('note').textContent=lo.empty?`A의 보증인원을 ${n10}명 낮추면, 하객이 모자랄 때 내는 돈이 최대 ${won(A.meal*Math.min(n10,lo.empty))} 줄어듭니다.`:'';
+  const pl=x=>x.replace(/<[^>]+>/g,'');sum=['[웨딩홀 보증인원 계산]',`A: 식대 ${won(A.meal)}, 보증 ${A.g}명, 고정 비용 ${won(A.fix)}`,two?`B: 식대 ${won(B.meal)}, 보증 ${B.g}명, 고정 비용 ${won(B.fix)}`:'',...S.map(([l,n])=>`${l}(${n}명) A ${won(cost(A,n).total)}${two?' / B '+won(cost(B,n).total):''}`),pl(t1),pl(t2)].filter(Boolean).join('\n');
+}
+document.querySelectorAll('input[type=text]').forEach(x=>x.addEventListener('input',()=>{const m=/^i|^p\d/.test(x.id),v=x.value.replace(/\D/g,'').slice(0,10);x.value=v?(+v).toLocaleString('ko-KR'):'';
+  if(m)$('e').value=Math.round(G.reduce((s,_,i)=>s+num('i'+i)*Math.min(100,num('p'+i))/100,0)).toLocaleString('ko-KR');run()}));
+$('cmp').onchange=run;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(sum);$('msg').textContent='복사했습니다. 메신저에 붙여 넣으세요.'}catch(e){$('msg').textContent='복사하지 못했습니다. 다른 브라우저에서 열어 주세요.'}};
+run();
+</script></body></html>
