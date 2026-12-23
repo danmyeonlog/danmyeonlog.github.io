@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://danmyeonlog.github.io/sitemap.xml
