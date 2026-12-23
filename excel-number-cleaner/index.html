@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑셀 숫자 정리기 - 합계가 0으로 나올 때 붙여넣기만 하세요</title>
+<meta name="description" content="쉼표, 원, 공백, 괄호 때문에 글자로 들어간 숫자를 엑셀이 계산할 수 있는 숫자로 바꿔 줍니다. 붙여 넣은 내용은 어디에도 전송되지 않습니다.">
+<style>
+:root{--g:#1B5E3B;--ink:#22302a;--sub:#5b6a63;--line:#dcd8cc;--bg:#FAF7F0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1040px;margin:0 auto;padding:36px 20px 72px}h1{font-size:34px;line-height:1.3;margin:0 0 6px;letter-spacing:-.03em}h2{font-size:22px;margin:52px 0 12px}h3{font-size:17px;margin:22px 0 4px}p{margin:0 0 10px}.sub{color:var(--sub)}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}
+label.t{font-weight:700;display:block;margin-bottom:8px}textarea{width:100%;height:190px;padding:12px;border:1px solid #b9b5a8;border-radius:8px;font:15px/1.6 Consolas,"Malgun Gothic",monospace;resize:vertical;white-space:pre;overflow:auto}
+textarea:focus,button:focus-visible,input:focus-visible{outline:3px solid #9cc7ae;outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:12px}button{font:700 16px "Malgun Gothic",sans-serif;padding:11px 20px;border-radius:8px;border:1px solid var(--g);background:#fff;color:var(--g);cursor:pointer}button.m{background:var(--g);color:#fff}button:disabled{opacity:.45;cursor:default}
+.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px;margin-top:12px}table{border-collapse:collapse;min-width:100%;font-size:15px}td{border:1px solid #e8e4d9;padding:6px 12px;white-space:nowrap}td.n{text-align:right;font-variant-numeric:tabular-nums}td.c{background:#c9e6d4}td.w{background:#fbdc94}tr.s td{border-top:2px solid var(--ink);font-weight:700;background:#efeade;position:sticky;bottom:0}
+.key span{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid #cfcabd}.stat{font-size:18px;font-weight:700}ul{margin:8px 0;padding-left:20px}
+.ex{width:100%;background:#fff}.ex td,.ex th{border:1px solid var(--line);padding:8px 12px;text-align:left;white-space:normal}.ex th{background:#efeade}code{background:#efeade;padding:2px 6px;border-radius:4px;font-family:Consolas,monospace}footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}a{color:var(--g)}
+@media(max-width:600px){main{padding-top:24px}h1{font-size:27px}.box{padding:14px}button{flex:1}}
+</style></head><body><main>
+<h1>엑셀 숫자 정리기</h1>
+<p class="sub">합계가 0으로 나오나요? 숫자처럼 보이지만 글자로 들어간 칸을 진짜 숫자로 바꿔 드립니다.</p>
+<section class="box"><label class="t" for="in">1. 엑셀에서 복사한 칸을 여기에 붙여 넣으세요</label>
+<div class="row" style="margin:0 0 12px"><span class="sub">어떻게 되는지 먼저 보고 싶다면</span><button class="m" id="demo">예시 넣어 보기</button></div>
+<textarea id="in" spellcheck="false" placeholder="여러 줄, 여러 열을 한 번에 넣어도 됩니다"></textarea>
+<div class="row"><label><input type="checkbox" id="tri" checked> △·▲를 마이너스로 보기</label><label><input type="checkbox" id="unit"> 개·건·명 같은 단위 떼기</label></div>
+<div class="row"><button id="clr">지우기</button></div>
+<p class="sub" style="margin:12px 0 0">붙여 넣은 내용은 이 브라우저 안에서만 처리하고, 서버로 보내거나 저장하지 않습니다.</p></section>
+<section class="box"><label class="t">2. 바뀐 결과를 확인하고 복사하세요</label>
+<div class="stat" id="stat" aria-live="polite">아직 붙여 넣은 내용이 없습니다.</div>
+<div class="row"><button class="m" id="copy" disabled title="합계 줄은 복사되지 않습니다">결과 복사하기</button><span id="msg" role="status"></span></div>
+<div class="wrap" id="wrap" hidden><table id="out"></table></div><p class="sub" id="more" hidden></p>
+<div class="row key sub"><div><span style="background:#c9e6d4"></span>숫자로 바꾼 칸</div><div><span style="background:#fbdc94"></span>직접 확인할 칸</div></div><ul id="warn"></ul>
+</section>
+<h2>이런 값을 바꿔 줍니다</h2>
+<table class="ex"><tr><th>붙여 넣은 값</th><th>바뀐 값</th></tr><tr><td>1,234,000원 / ₩1,234,000</td><td>1234000</td></tr><tr><td>(5,000) / △5,000 / 5,000-</td><td>-5000</td></tr><tr><td>앞뒤에 안 보이는 공백이 붙은 숫자, 전각 숫자 １２３</td><td>123</td></tr><tr><td>3만 5천 / 1억 2,000만</td><td>35000 / 120000000</td></tr></table>
+<h2>바꾸지 않고 그대로 두는 값</h2>
+<ul><li>날짜, 전화번호, 상품명 같은 일반 글자</li><li>00123처럼 0으로 시작하는 코드. 숫자로 바꾸면 앞의 0이 사라집니다.</li><li>16자리 이상 긴 번호. 엑셀은 숫자를 15자리까지만 정확히 저장합니다.</li><li>12,34처럼 쉼표 위치가 이상한 값. 원래 값을 알 수 없어서 노란색으로 표시합니다.</li></ul>
+<h2>자주 묻는 질문</h2>
+<h3>왜 숫자인데 합계가 0으로 나오나요?</h3><p>엑셀이 그 칸을 글자로 보고 있기 때문입니다. SUM은 글자로 된 칸을 건너뜁니다. 웹페이지나 다른 프로그램에서 복사하면 자주 생깁니다.</p>
+<h3>글자로 된 숫자인지 어떻게 아나요?</h3><p>빈 칸에 <code>=ISNUMBER(A2)</code>를 넣어 보세요. FALSE가 나오면 글자입니다.</p>
+<h3>엑셀 안에서 고칠 수도 있나요?</h3><p>쉼표나 공백만 문제라면 <code>=VALUE(SUBSTITUTE(TRIM(A2),CHAR(160),""))</code>로 바꿀 수 있습니다. 한 열에 모양이 여러 가지 섞여 있으면 위 도구가 편합니다.</p>
+<h3>▲는 오른 숫자 아닌가요?</h3><p>회계 자료에서는 △와 ▲를 마이너스로 쓰는 일이 많고, 주가나 증감표에서는 ▲가 오른 값입니다. 증감표라면 위의 체크를 끄세요. 끄면 그 칸은 바꾸지 않고 노란색으로 표시합니다.</p>
+<footer>만든 곳: 생활 단면도 · <a href="https://danmyeonlog.tistory.com">블로그</a> · 문의 danmyeonlog@gmail.com<br>중요한 자료는 복사한 뒤 원본 합계와 한 번 비교해 주세요.</footer>
+</main><script>
+/*CORE*/
+function koNum(s){ // 3만5천, 1억2,000만, 3천만
+  if(!/[조억만천백]/.test(s)||!/^[\d.,조억만천백십]+$/.test(s))return null;
+  const num=x=>/^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+(\.\d+)?$/.test(x)?+x.replace(/,/g,''):NaN;
+  const small=x=>{let r=0,last=1e9;const re=/([\d.,]*)([천백십]?)/y;while(re.lastIndex<x.length){const m=re.exec(x);if(!m||!m[0])return NaN;const u={'천':1000,'백':100,'십':10,'':1}[m[2]];if(u>=last)return NaN;last=u;r+=(m[1]?num(m[1]):(m[2]?1:NaN))*u}return r};
+  let total=0,last=1e99,rest=s;
+  for(const [k,u] of [['조',1e12],['억',1e8],['만',1e4]]){const i=rest.indexOf(k);if(i<0)continue;const h=rest.slice(0,i);const v=h?small(h):(k==='만'?1:NaN);if(isNaN(v)||u>=last)return null;total+=v*u;last=u;rest=rest.slice(i+1)}
+  if(rest){const v=small(rest);if(isNaN(v))return null;total+=v}
+  return +total.toFixed(6);
+}
+function clean(raw,o){
+  o=o||{tri:true,unit:false};
+  const keep=raw.replace(/[\u200B-\u200D\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();
+  const text=(why)=>({v:keep,t:'text',ch:false,why});
+  if(!keep)return{v:'',t:'empty',ch:false};
+  let s=keep.normalize('NFKC').replace(/[−–—]/g,'-').replace(/^'/,'').trim(),neg=0;
+  if(!/\d/.test(s))return text();
+  const p=/^\((.+)\)$/.exec(s);if(p){s=p[1].trim();neg++}
+  if(/^[△▲▵]/.test(s)){if(!o.tri&&/^[△▲▵]\s*[\d₩$]/.test(s))return text('△·▲ 표시가 있음');s=s.slice(1).trim();neg++}
+  for(let i=0;i<3;i++){if(/^[-+]/.test(s)){if(s[0]==='-')neg++;s=s.slice(1).trim()}s=s.replace(/^(₩|\\|\$|€|¥|KRW|USD)\s*/i,'')}
+  if(/^[\d.,\s]+(원)?-$/.test(s)){neg++;s=s.slice(0,-1).trim()}
+  s=s.replace(/\s*(원|KRW)$/i,'');
+  if(o.unit)s=s.replace(/^([\d.,\s]+)(개|건|명|장|대|박스|회|kg|g|ea)$/i,'$1').trim();
+  s=s.replace(/\s*,\s*/g,',');
+  if(/^[1-9]\d{0,2}( \d{3})+$/.test(s))s=s.replace(/ /g,'');
+  let pct=false;if(/^[\d.,]+\s*%$/.test(s)){pct=true;s=s.replace(/\s*%$/,'')}
+  let v=null;
+  if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))v=s.replace(/,/g,'');
+  else if(/^(\d+(\.\d+)?|\.\d+)$/.test(s))v=s;
+  else{const k=pct?null:koNum(s.replace(/\s/g,''));if(k!==null)v=String(k);
+    else return text(/^[\d.,\s]+$/.test(s)&&/,/.test(s)?'쉼표 위치가 이상함':undefined)}
+  if(/^0\d/.test(v))return text('0으로 시작하는 코드라 그대로 둠');
+  if(v.replace('.','').replace(/^0+/,'').length>15)return text('15자리가 넘어 그대로 둠');
+  if(neg>1)return text('마이너스 표시가 두 번 있음');
+  if(v[0]==='.')v='0'+v;
+  if(neg&&+v!==0)v='-'+v;
+  if(pct)v+='%';
+  return{v,t:pct?'pct':'num',ch:v!==raw};
+}
+function parse(t){ // 엑셀 복사 형식(탭, 따옴표 안 줄바꿈)
+  const rows=[[]];let c='',q=false;t=t.replace(/\r\n?/g,'\n');
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"'&&c===''&&/^"(?:[^"]|"")*"(?:[\t\n]|$)/.test(t.slice(i,i+5000)))q=true;
+    else if(x==='\t'){rows.at(-1).push(c);c=''}
+    else if(x==='\n'){rows.at(-1).push(c);c='';rows.push([])}
+    else c+=x}
+  rows.at(-1).push(c);if(rows.at(-1).length===1&&rows.at(-1)[0]==='')rows.pop();return rows;
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br style="mso-data-placement:same-cell">');
+function toHtml(R){return '<html><head><meta charset="utf-8"></head><body><table>'+R.map(r=>'<tr>'+r.map(c=>c.t==='text'?`<td style="mso-number-format:'\\@'">${esc(c.v)}</td>`:`<td>${c.v}</td>`).join('')+'</tr>').join('')+'</table></body></html>'}
+function toText(R){return R.map(r=>r.map(c=>/[\t\n"]/.test(c.v)?'"'+c.v.replace(/"/g,'""')+'"':c.v).join('\t')).join('\r\n')}
+/*END*/
+const $=i=>document.getElementById(i);let R=[];
+function run(){
+  const src=$('in').value,o={tri:$('tri').checked,unit:$('unit').checked};$('msg').textContent='';
+  R=src.trim()?parse(src).map(r=>r.map(c=>clean(c,o))):[];const all=R.flat(),ch=all.filter(c=>c.ch).length,w=all.filter(c=>c.why);
+  $('demo').className=R.length?'':'m';$('copy').disabled=!R.length;$('wrap').hidden=!R.length;$('warn').innerHTML='';$('more').hidden=R.length<=300;$('more').textContent=`화면에는 300줄까지만 보입니다. 복사하면 ${R.length.toLocaleString()}줄이 모두 들어갑니다.`;
+  if(!R.length){$('stat').textContent='아직 붙여 넣은 내용이 없습니다.';$('out').innerHTML='';return}
+  const W=Math.max(...R.map(r=>r.length)),S=[...Array(W)].map((_,i)=>{const x=R.map(r=>r[i]).filter(c=>c&&c.t==='num');return x.length?(+x.reduce((a,c)=>a+ +c.v,0).toFixed(6)).toLocaleString('ko-KR',{maximumFractionDigits:6}):''});
+  $('stat').textContent=`${ch.toLocaleString()}칸을 숫자로 바꿨습니다.`;
+  $('out').innerHTML=R.slice(0,300).map(r=>'<tr>'+r.map(c=>`<td class="${c.t==='num'||c.t==='pct'?'n':''} ${c.why?(/그대로/.test(c.why)?'':'w'):c.ch?'c':''}">${esc(c.v)}</td>`).join('')+'</tr>').join('')+(S.some(Boolean)?'<tr class="s">'+S.map((x,i)=>`<td class="n">${x?'합계 '+x:''}</td>`).join('')+'</tr>':'');
+  const g={};w.forEach(c=>g[c.why]=(g[c.why]||0)+1);$('warn').innerHTML=Object.entries(g).map(([k,v])=>`<li>${k}: ${v}칸</li>`).join('');
+}
+['in','tri','unit'].forEach(i=>$(i).addEventListener('input',run));
+$('demo').onclick=()=>{$('in').value='상품\t매출\t환불\t상품코드\n머그컵\t1,234,000원\t(12,000)\t00123\n에코백\t₩ 860,000\t△5,000\t00124\n텀블러\t３２０,０００\t0\t00125\n엽서 세트\t3만 5천\t1,500-\t00126\n스티커\t12,34\t\t00127';run()};
+$('clr').onclick=()=>{$('in').value='';run();$('in').focus()};
+$('copy').onclick=async()=>{const t=toText(R),h=toHtml(R);try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);$('msg').textContent='복사했습니다. 엑셀에서 Ctrl+V를 누르세요.'}catch(e){
+  let ok=false;const f=ev=>{ev.preventDefault();ev.clipboardData.setData('text/html',h);ev.clipboardData.setData('text/plain',t);ok=true};document.addEventListener('copy',f);document.execCommand('copy');document.removeEventListener('copy',f);$('msg').textContent=ok?'복사했습니다. 엑셀에서 Ctrl+V를 누르세요.':'복사하지 못했습니다. 다른 브라우저에서 열어 주세요.'}};
+</script></body></html>
