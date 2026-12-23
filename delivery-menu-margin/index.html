@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배달 메뉴 마진 계산기 - 배민·쿠팡이츠 수수료 빼고 얼마 남나</title>
+<meta name="description" content="메뉴 하나를 매장, 배민, 쿠팡이츠, 포장으로 팔 때 남는 돈을 나란히 비교합니다. 목표 마진을 맞추려면 배달 가격을 얼마로 해야 하는지도 알려 줍니다.">
+<style>
+:root{--g:#1B5E3B;--ink:#22302a;--sub:#5b6a63;--line:#dcd8cc;--bg:#FAF7F0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:36px 20px 72px}h1{font-size:34px;line-height:1.3;margin:0 0 6px;letter-spacing:-.03em}h2{font-size:22px;margin:52px 0 12px}h3{font-size:17px;margin:22px 0 4px}p{margin:0 0 10px}.sub{color:var(--sub)}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}.t{font-weight:700;margin:0 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}.f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.f span{white-space:nowrap}
+input[type=text]{width:150px;padding:9px 12px;border:1px solid #b9b5a8;border-radius:8px;font:16px "Malgun Gothic",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #9cc7ae;outline-offset:1px}
+button{font:700 16px "Malgun Gothic",sans-serif;padding:11px 20px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+.big{font-size:21px;font-weight:700;line-height:1.5;margin:0 0 4px}.big b{color:#a33b1f}.win{color:var(--g)}
+table{border-collapse:collapse;width:100%;margin-top:14px;background:#fff}th,td{border:1px solid var(--line);padding:9px 12px;text-align:right;font-variant-numeric:tabular-nums}th{background:#efeade}tr>:first-child{text-align:left}td.lo{background:#c9e6d4;font-weight:700}
+details{margin-top:6px}summary{cursor:pointer;color:var(--g);font-weight:700}ul{margin:8px 0;padding-left:20px}footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}a{color:var(--g)}
+@media(max-width:600px){main{padding-top:24px}h1{font-size:27px}.box{padding:14px}.two{grid-template-columns:1fr;gap:6px}.f{margin-bottom:6px}input[type=text]{padding:7px 10px}.big{font-size:18px}th,td{padding:7px 5px;font-size:13px}button{width:100%}}
+</style>
+<style>select{width:150px;padding:9px 8px;border:1px solid #b9b5a8;border-radius:8px;font:15px "Malgun Gothic",sans-serif;background:#fff}select:focus-visible{outline:3px solid #9cc7ae}.neg{color:#a33b1f;font-weight:700}#tb td:nth-child(2){font-weight:700}.wide{overflow-x:auto}.big{word-break:keep-all}.big b,.win{white-space:nowrap}@media(max-width:600px){select{padding:7px 6px}#tb td,#tb th{font-size:15px;padding:10px 8px}.wide table{min-width:480px}}</style></head><body><main>
+<h1>배달 메뉴 마진 계산기</h1>
+<p class="sub">메뉴 하나를 매장, 배민, 쿠팡이츠, 포장으로 팔면 각각 얼마 남는지 비교합니다. 지금은 예시 값이 들어 있으니 우리 가게 숫자로 바꿔 보세요.</p>
+<section class="box"><p class="t">1. 메뉴</p><div class="two"><div id="f1"></div><div id="f2"></div></div></section>
+<section class="box"><p class="t">2. 배달앱</p><div class="two"><div>
+<label class="f"><span>배민 중개이용료</span><select id="rb"></select></label><label class="f"><span>쿠팡이츠 중개이용료</span><select id="rc"></select></label></div><div id="f3"></div></div>
+<p class="sub" style="margin:4px 0 0">중개이용료율과 배달비는 사장님 앱의 정산 내역에 나옵니다.</p>
+<p style="margin:12px 0 10px"><label><input type="checkbox" id="vat" checked> <b>일반과세자 부가세 반영</b></label><br>간이과세자이거나 부가세를 빼고 보려면 끄세요.</p>
+<details><summary>수수료율 직접 바꾸기</summary><div class="two" style="margin-top:10px"><div id="f4"></div></div></details></section>
+<section class="box"><p class="t">3. 결과</p><div aria-live="polite"><p class="big" id="r1"></p><p class="big" id="r2"></p></div><div id="tb"></div>
+<details><summary>빠지는 돈 자세히 보기</summary><div class="wide" id="dt"></div></details>
+<p class="sub" style="margin-top:12px">임대료, 인건비, 공과금, 광고비는 빼지 않은 금액입니다.</p>
+<button id="copy">결과 글로 복사하기</button> <span id="msg" role="status"></span></section>
+<h2>배달앱에서 빠지는 돈</h2>
+<ul><li>중개이용료: 앱 안에서의 매출 순위에 따라 7.8%, 6.8%, 2.0%로 나뉩니다. 포장 주문은 6.8%입니다.</li><li>결제수수료: 3% 안팎입니다.</li><li>가게가 내는 배달비: 배민은 지역과 매출 순위에 따라 주문당 1,900~3,400원으로 발표됐습니다.</li><li>부가세: 위 세 가지에 10%가 더 붙습니다.</li></ul>
+<p>배달비는 주문 한 건마다 나갑니다. 그래서 싼 메뉴 하나만 시키는 주문이 가장 적게 남습니다. '한 주문에 담기는 메뉴 수'를 바꿔 보면 차이가 보입니다.</p>
+<h2>쿠폰을 쓰면 앱마다 다릅니다</h2>
+<p>배민은 가게가 부담한 음식값 할인을 뺀 금액에 수수료를 매깁니다. 쿠팡이츠는 2026년 11월 보도 기준으로 결제수수료만 할인 뒤 금액에 매기고, 중개이용료는 할인 전 금액에 매깁니다. 공정거래위원회가 이 약관을 고치라고 시정명령을 내려서 앞으로 바뀔 수 있습니다. (<a href="https://news.tf.co.kr/read/ogmeta/2388530.htm">더팩트 기사</a>)</p>
+<h2>계산 방법</h2>
+<p>남는 돈 = 판매가 - 쿠폰 - 수수료와 배달비 - 재료비 - 포장 용기비 - 부가세입니다. 쿠폰과 배달비는 한 주문에 담기는 메뉴 수로 나눕니다. 남는 비율은 쿠폰을 뺀 판매가를 기준으로 합니다.</p>
+<p>부가세를 반영하면 쿠폰을 뺀 판매가의 11분의 1을 낼 세금으로 잡고, 수수료에 붙은 부가세는 공제받는 것으로 계산합니다. 재료비의 공제는 넣지 않아서 실제 세금은 이보다 적을 수 있습니다. 정확한 세금은 세무사에게 확인하세요.</p>
+<p>요율은 2026년 12월 23일에 언론 보도와 공개 자료로 확인했습니다. 앱 정책이 바뀌면 정산 내역의 숫자로 고쳐 쓰세요.</p>
+<footer>만든 곳: 생활 단면도 · <a href="https://danmyeonlog.tistory.com">블로그</a> · 다른 도구: <a href="../excel-number-cleaner/">엑셀 숫자 정리기</a> · 문의 danmyeonlog@gmail.com<br>배달의민족, 쿠팡이츠와 관계없는 개인이 만든 계산기입니다. 입력한 내용은 이 브라우저 안에서만 계산하고, 서버로 보내거나 저장하지 않습니다.</footer>
+</main><script>
+/*CORE*/
+// ch: store|baemin|coupang|pickup. 금액은 메뉴 1개 기준, 쿠폰·배달비는 주문 기준이라 n으로 나눔
+function calc(ch,price,o){const app=ch!=='store',n=o.n,c=app?o.coupon/n:0,net=price-c;
+  const rate=ch==='baemin'?o.rb:ch==='coupang'?o.rc:ch==='pickup'?o.rp:0;
+  const broker=(ch==='coupang'?price:net)*rate/100,pay=net*(app?o.pg:o.card)/100,ship=ch==='baemin'||ch==='coupang'?o.ship/n:0;
+  const feeVat=app?(broker+pay+ship)*.1:0,cost=o.food+(app?o.pack:0),tax=o.vat?net/11-feeVat:0;
+  const left=net-broker-pay-ship-feeVat-cost-tax;return{net,coupon:c,broker,pay,ship,feeVat,cost,tax,left,rate:net>0?left/net*100:-100}}
+function target(ch,o,t){for(let p=100;p<=300000;p+=100){const r=calc(ch,p,o);if(r.net>0&&r.rate>=t-1e-9)return p}return null}
+/*END*/
+const $=i=>document.getElementById(i),raw=i=>$(i).value.replace(/,/g,''),num=i=>Math.max(0,parseFloat(raw(i))||0),won=n=>{const r=Math.round(n);return(r===0?0:r).toLocaleString('ko-KR')+'원'};
+const F={f1:[['store','매장 판매가 (원)','12,000'],['app','배달앱 판매가 (원)','13,000'],['food','재료비 (원)','4,200']],f2:[['pack','포장 용기비 (원)','500'],['n','한 주문에 담기는 메뉴 수','1'],['goal','목표 남는 비율 (%)','25']],f3:[['ship','가게가 내는 배달비 (원)','3,400'],['coupon','가게 부담 쿠폰 (원)','0']],f4:[['pg','앱 결제수수료 (%)','3'],['rp','포장 중개이용료 (%)','6.8'],['card','매장 카드수수료 (%)','1']]};
+for(const k in F)$(k).innerHTML=F[k].map(([i,l,v])=>`<label class="f"><span>${l}</span><input type="text" inputmode="decimal" id="${i}" value="${v}"></label>`).join('');
+for(const k of['rb','rc'])$(k).innerHTML=[['7.8','상위 35%'],['6.8','35~80%'],['2.0','하위 20%']].map(([v,l])=>`<option value="${v}">${v}% (${l})</option>`).join('');
+const CH=[['store','매장'],['baemin','배민'],['coupang','쿠팡이츠'],['pickup','앱 포장']];let sum='';
+function run(){
+  const o={food:num('food'),pack:num('pack'),n:Math.max(1,num('n')),coupon:num('coupon'),ship:num('ship'),rb:+$('rb').value,rc:+$('rc').value,rp:num('rp'),pg:num('pg'),card:num('card'),vat:$('vat').checked},goal=num('goal'),S=num('store'),P=num('app');
+  $('msg').textContent='';const ok=S>0&&P>0&&P>o.coupon/o.n;$('copy').disabled=!ok;
+  if(!ok){$('r1').textContent=S>0&&P>0?'쿠폰이 판매가보다 큽니다. 금액을 확인해 주세요.':'매장 판매가와 배달앱 판매가를 넣어 주세요.';$('r2').textContent=$('tb').innerHTML=$('dt').innerHTML='';return}
+  const R=CH.map(([k,l])=>({k,l,p:k==='store'?S:P,r:calc(k,k==='store'?S:P,o),t:target(k,o,goal)})),[s,b]=R,cls=x=>x<0?' class="neg"':'';
+  const q=R[2],amt=x=>x<0?`<b>${won(-x)} 손해</b>`:`<span class="win">${won(x)}</span>`;
+  const t1=`남는 돈은 매장 ${amt(s.r.left)}, 배민 ${amt(b.r.left)}, 쿠팡이츠 ${amt(q.r.left)}입니다.`;
+  const t2=b.t===null?`배민 배달로는 가격을 올려도 ${goal}%를 남길 수 없습니다.`:b.r.rate>=goal?`배민 배달에서도 목표 ${goal}%를 넘깁니다.`:`배민 배달에서 ${goal}%를 남기려면 <span class="win">${won(b.t)}</span>은 받아야 합니다.`;
+  $('r1').innerHTML=t1;$('r2').innerHTML=t2;
+  $('tb').innerHTML='<table><tr><th>파는 곳</th><th>남는 돈</th><th>남는 비율</th><th>'+goal+'% 남기려면</th></tr>'+R.map(x=>`<tr><td>${x.l}</td><td${cls(x.r.left)}>${won(x.r.left)}</td><td${cls(x.r.left)}>${x.r.rate.toFixed(1)}%</td><td>${x.t===null?'불가능':won(x.t)}</td></tr>`).join('')+'</table>';
+  const rows=[['판매가',x=>x.p],['쿠폰',x=>-x.r.coupon],['중개이용료',x=>-x.r.broker],['결제수수료',x=>-x.r.pay],['배달비',x=>-x.r.ship],['수수료 부가세',x=>-x.r.feeVat],['재료·용기',x=>-x.r.cost],...(o.vat?[['낼 부가세',x=>-x.r.tax]]:[]),['남는 돈',x=>x.r.left]];
+  $('dt').innerHTML='<table><tr><th>항목</th>'+R.map(x=>`<th>${x.l}</th>`).join('')+'</tr>'+rows.map(([l,f])=>`<tr><td>${l}</td>${R.map(x=>`<td>${won(f(x))}</td>`).join('')}</tr>`).join('')+'</table>';
+  const pl=x=>x.replace(/<[^>]+>/g,'');sum=['[메뉴 마진 계산]',`매장 ${won(S)}, 배달앱 ${won(P)}, 재료비 ${won(o.food)}`,...R.map(x=>`${x.l}: ${won(x.r.left)} (${x.r.rate.toFixed(1)}%)`),pl(t2),'임대료, 인건비, 광고비는 빼지 않은 금액'].join('\n');
+}
+const DEC=['pg','rp','card','goal'];
+document.querySelectorAll('input[type=text]').forEach(x=>x.addEventListener('input',()=>{if(DEC.includes(x.id))x.value=x.value.replace(/[^\d.]/g,'').slice(0,5);else{const v=x.value.replace(/\D/g,'').slice(0,7);x.value=v?(+v).toLocaleString('ko-KR'):''}run()}));
+['rb','rc','vat'].forEach(i=>$(i).onchange=run);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(sum);$('msg').textContent='복사했습니다. 메신저에 붙여 넣으세요.'}catch(e){$('msg').textContent='복사하지 못했습니다. 다른 브라우저에서 열어 주세요.'}};
+run();
+</script></body></html>
